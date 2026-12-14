@@ -34,7 +34,16 @@
         border: 1px solid rgb(236, 236, 236);
         border-radius: 15px;
         color: #8f8f8f;
-        overflow: hidden;
+        /* Keeps the player on screen whatever the library size. */
+        max-height: 50vh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+}
+
+.muWR_list_title {
+        position: sticky;
+        top: 0;
+        background-color: white;
 }
 
 .muWR_item {
