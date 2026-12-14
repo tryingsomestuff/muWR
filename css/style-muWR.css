@@ -30,6 +30,21 @@
         display: none;
 }
 
+.muWR_search {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 400px;
+        padding: 8px 12px;
+        border: 2px solid #ccc;
+        border-radius: 8px;
+        font-size: 14px;
+        outline: none;
+}
+
+.muWR_search:focus {
+        border-color: #0097cf;
+}
+
 .muWR_list {
         border: 1px solid rgb(236, 236, 236);
         border-radius: 15px;

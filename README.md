@@ -1,6 +1,6 @@
 # muWR
 
-A micro web radio: simple and light. The server side only needs PHP. The client side uses jQuery, typeahead and an HTML5 `<audio>` tag.
+A micro web radio: simple and light. The server side only needs PHP. The client side uses jQuery and an HTML5 `<audio>` tag.
 
 A simple sample page is provided ([muWRsample.html](muWRsample.html)), but you can embed a muWR player in your own page:
 
@@ -26,6 +26,8 @@ Pass `true` as second argument (`new muWR($('#muWR'), true)`) to skip downloadin
 The music library is scanned on the first request and cached (by default in the system temporary directory) for `cache_ttl` seconds, so new songs show up after at most one hour by default.
 
 When a user opens muWR, the list of songs is downloaded once to feed the search box and the playlist. This can take a while for a large collection, so use the "next" and "random" buttons rather than reloading the page.
+
+The search box filters the playlist as you type. Every word must appear somewhere in the song path, ignoring case, accents and apostrophe style (`l'ete` finds `L’Été`, `coeur` finds `Cœur`). Press Enter to play the first match.
 
 ## API
 

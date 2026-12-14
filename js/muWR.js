@@ -14,7 +14,7 @@ function muWR(container, nodb) {
 		+ '</div>'
 		+ '<div class="muWR_song"></div>'
 		+ '<div class="muWR_loading">... Loading, please wait ...</div>'
-		+ (nodb ? '' : '<input class="muWR_search typeahead" type="text" placeholder="Search for a song here!">')
+		+ (nodb ? '' : '<div class="muWR_searchbox"><input class="muWR_search" type="search" autocomplete="off" placeholder="Search for a song here!"></div>')
 		+ '<div class="muWR_list"><div class="muWR_list_title">Playlist</div></div>'
 		+ '<p>Wanna <a href="https://github.com/tryingsomestuff/muWR">contribute</a>?</p>'
 	);
@@ -77,16 +77,48 @@ function muWR(container, nodb) {
 			});
 	}
 
+	// Case, accent and apostrophe insensitive: "l'ete" matches "L’Été", "coeur" matches "Cœur".
+	function normalize(text) {
+		return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+			.replace(/[’‘`´]/g, "'").replace(/œ/g, 'oe').replace(/æ/g, 'ae');
+	}
+
 	function loadDb() {
 		request({ action: 'db' })
 			.done(function (data) {
-				list.append($.map(data, function (name, i) {
+				var items = $.map(data, function (name, i) {
 					return $('<div class="muWR_item">').attr('data-index', i).text(name)[0];
-				}));
-				search.typeahead({ name: 'song', local: data, limit: 20, minLength: 4 });
-				search.on('typeahead:selected', function (event, selection) {
-					search.typeahead('setQuery', '');
-					play({ i: data.indexOf(selection.value) });
+				});
+				var keys = $.map(data, normalize);
+				var timer;
+				list.append(items);
+
+				function filter() {
+					clearTimeout(timer);
+					var words = normalize(search.val()).split(/\s+/).filter(Boolean);
+					for (var i = 0; i < items.length; i++) {
+						var key = keys[i];
+						items[i].hidden = !words.every(function (word) {
+							return key.indexOf(word) !== -1;
+						});
+					}
+					list.scrollTop(0);
+				}
+
+				search.on('input', function () {
+					clearTimeout(timer);
+					timer = setTimeout(filter, 150);
+				});
+				search.on('keydown', function (event) {
+					if (event.key === 'Enter') {
+						filter();
+						var first = items.find(function (item) {
+							return !item.hidden;
+						});
+						if (first) {
+							play({ i: first.getAttribute('data-index') });
+						}
+					}
 				});
 			})
 			.fail(showError);
