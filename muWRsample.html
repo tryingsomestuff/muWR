@@ -1,25 +1,17 @@
-<html>
-	<meta http-equiv="Cahce-Control" content="no-cache, no-store, must-revalidate" />
-	<meta http-equiv="Pragma" content="no-cache" />
-	<meta http-equiv="Expires" content="0" />
+<!DOCTYPE html>
+<html lang="en">
 <head>
-
-   <title> muWR </title>
-
-   <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.1/css/bootstrap.min.css">
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>muWR</title>
 
    <link rel="stylesheet" href="css/style.css">
    <link rel="stylesheet" href="css/style-muWR.css">
    <link rel="stylesheet" href="css/style-typeahead.css">
 
-   <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
-   <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.1/js/bootstrap.min.js"></script>
+   <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
    <script src="js/typeahead.js"></script>
-
-   <script type="text/javascript" src="js/muWR.js?randdom=<?php echo uniqid();?>"></script>
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+   <script src="js/muWR.js"></script>
 </head>
 <body>
    <div id="container">
@@ -27,12 +19,8 @@
    </div>
 
    <script>
-   var nodb = false;
-   if( /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ) {
-      nodb = true;
-   }
-   var z = new muWR($('#muWR'),nodb);
+   // The full song list can be heavy: skip it on touch devices.
+   new muWR($('#muWR'), window.matchMedia('(pointer: coarse)').matches);
    </script>
-
 </body>
 </html>

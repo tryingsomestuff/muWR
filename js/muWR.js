@@ -1,202 +1,112 @@
-function muWR(c, nodb) {
+function muWR(container, nodb) {
+	'use strict';
 
+	var API = 'muWRapi.php';
+	var busy = false;
+	var pending = 0;
 
-	nodb = typeof nodb !== 'undefined' ? nodb : false;
+	container.append(
+		'<h2>Micro Web Radio</h2>'
+		+ '<audio class="muWR_player" controls autoplay></audio>'
+		+ '<div class="muWR_controls">'
+		+ '  <button type="button" class="muWR_next" title="Next"><img src="images/next.png" width="48" alt="Next"></button>'
+		+ '  <button type="button" class="muWR_shuffle" title="Random"><img src="images/shuffle.png" width="48" alt="Random"></button>'
+		+ '</div>'
+		+ '<div class="muWR_song"></div>'
+		+ '<div class="muWR_loading">... Loading, please wait ...</div>'
+		+ (nodb ? '' : '<input class="muWR_search typeahead" type="text" placeholder="Search for a song here!">')
+		+ '<div class="muWR_list"><div class="muWR_list_title">Playlist</div></div>'
+		+ '<p>Wanna <a href="https://github.com/tryingsomestuff/muWR">contribute</a>?</p>'
+	);
 
-	console.log("nodb is " + nodb);
+	var player = container.find('.muWR_player');
+	var song = container.find('.muWR_song');
+	var loading = container.find('.muWR_loading');
+	var buttons = container.find('.muWR_next, .muWR_shuffle');
+	var list = container.find('.muWR_list');
+	var search = container.find('.muWR_search');
 
-	// class members
-	var warn;
-	var muzikfile;
-	var muzikindex;
-	var dbfile;
-	var dbloaded = false;
-	var sid = -1;
-
-
-	// html content of the muWR (often div) container
-	var muWR_html = "   "
-		+ "<h2>Micro Web Radio</h2>"
-		+ "<div id=muWR_audio>"
-		+ "    <audio id=\"muWR_player\" controls autoplay>"
-		+ "       <source id=\"muWR_src_ogg\"   src=\"\" type=\"audio/ogg\">"
-		+ "       <source id=\"muWR_src_mpeg\"  src=\"\" type=\"audio/mpeg\">"
-		+ "       <embed  id=\"muWR_src_embed\" src=\"\" height=\"50\" width=\"100\">"
-		+ "    </audio>"
-		+ "</div>"
-		+ "<p>"
-		+ "   <a href=\"#\"><img id=\"muWR_next\" width=48 src=\"images/next.png\"></a>"
-		+ "   <a href=\"#\"><img id=\"muWR_shuffle\" width=48 src=\"images/shuffle.png\"></a>"
-		+ "</p>"
-
-
-	muWR_html +=
-		"<p><div class=\"muWR_songtitle\" id=\"muWR_song\"></div></p>"
-		+ "<p><div id=\"muWR_loading\"> ... Loading please wait ... </div></p>";
-
-	if (nodb) {
-		dbloaded = true;
-	}
-	else {
-		muWR_html += "<p><input id=\"muWR_search\" class=\"typeahead\" type=\"text\" placeholder=\"Search for a song here !\"></p>"
-	}
-
-	muWR_html += "<p><div class=\"muWR_list\" id=\"muWR_list\"> Playlist </div></p>"
-	muWR_html += "<p>Wanna <a href=\"https://github.com/tryingsomestuff/muWR\"> contribute</a>? </p>"
-
-	// add the html muWR content to the given container
-	c.append(muWR_html);
-
-	// set source in audio tag
-	function changeSource() {
-		$('#muWR_src_ogg').attr('src', muzikfile);
-		$('#muWR_src_mpeg').attr('src', muzikfile);
-		$('#muWR_src_embed').attr('src', muzikfile);
-	}
-
-	// update audio tag with new source
-	function extractLink(name) {
-		var rx = /.*\[(.*)\]\.mp3/g;
-		var match = rx.exec(name);
-		console.log(name);
-		console.log(match);
-		if (match && match.length > 1) {
-			return match[1];
-		}
-		else return "????";
-	}
-
-	function setAudio() {
-		ytlink = extractLink(muzikname);
-		if (ytlink != "????")
-			$('#muWR_song').html(muzikname + "<br> <a href=\"https://youtube.com/watch?v=" + ytlink + "\"> see on youtube</a>");
-		else
-			$('#muWR_song').html(muzikname);
-		var audio = $('#muWR_player');
-		audio.trigger('pause');
-		changeSource();
-		console.log("Launching audio player");
-		audio.trigger('load');
-		audio.trigger('play');
-	}
-
-	// async call to api to get next song
-	function getNew(param) {
-		if (sid < 0) {
-			apiurl = "muWRapi.php?" + param;
-		}
-		else {
-			apiurl = "muWRapi.php?" + sid + "&" + param;
-		}
-		console.log("Api call : " + apiurl);
-
-		$('#muWR_loading').show();
-		$('#muWR_next').hide();
-		$('#muWR_shuffle').hide();
-		setTimeout(function () { $('#muWR_next').show() }, 2000);
-		setTimeout(function () { $('#muWR_shuffle').show() }, 2000);
-
-		$.getJSON(apiurl, function (data) {
-			warn = data['w'];
-			muzikfile = data['m'];
-			muzikindex = data['i'];
-			muzikname = data['s'];
-			dbfile = data['d'];
-			sid = data['rs'];
-
-			console.log("ri : " + data['ri']);
-			console.log("rr : " + data['rr']);
-			console.log("sid : " + sid);
-			console.log("warn : " + warn);
-			console.log("file : " + muzikfile);
-			console.log("index : " + muzikindex);
-			console.log("db : " + dbfile);
-
-			if (warn != "") {
-				$('#muWR_song').html("ERROR : " + warn);
-				return;
+	function request(params) {
+		pending++;
+		loading.show();
+		return $.getJSON(API, params).always(function () {
+			if (--pending === 0) {
+				loading.hide();
 			}
-
-			$('#muWR_loading').hide();
-
-			getDB(); // will call setAudio
 		});
 	}
 
-	function getDB() {
+	function showError(xhr) {
+		var message = (xhr.responseJSON && xhr.responseJSON.error) || xhr.statusText || 'request failed';
+		song.text('ERROR: ' + message);
+	}
 
-		if (dbloaded) {
-			setAudio();
-		}
-		else {
-			console.log("Downloading db");
-
-			$('#muWR_loading').show();
-
-			$.getJSON(dbfile, function (data) {
-				console.log("Loading db");
-				$('#muWR_search').typeahead({ // this is slow
-					name: 'song',
-					local: data,
-					limit: 20,
-					minLength: 4
-				});
-				dbloaded = true
-				// bind song selection
-				$('#muWR_search').on('typeahead:selected', function (event, selection) {
-					console.log(selection.value);
-
-					i = data.indexOf(selection.value);
-					$('#muWR_search').typeahead('setQuery', '');
-					console.log("Requested song with id : " + i);
-					getNew("i=" + i);
-				});
-				console.log("ok, db is loaded");
-
-				function callbackClick(name,idx){
-					$('#'+name).on('click', function () {
-						console.log(name + " clicked");
-						console.log("Requested song with id : " + idx);
-						getNew("i=" + idx);
-					});               
-				}
-
-				for(const idx in data){
-					console.log(data[idx]);
-					if ( data[idx] !== "dummy_last") {
-						var name = "muWR_id" + idx;
-						if(idx%2==0){
-							class_name = "muWR_id_w";
-						}
-						else{
-							class_name = "muWR_id_b";
-						}
-						$('#muWR_list').append("<p><div class=\"" + class_name + "\" id=\"" + name + "\">" + data[idx] + "</div></p>");
-						callbackClick(name,idx);
-					}
-				}
-
-				$('#muWR_loading').hide();
-				setAudio();
-			});
+	function showSong(name) {
+		song.text(name);
+		var match = /\[([A-Za-z0-9_-]{11})\]\.mp3$/i.exec(name);
+		if (match) {
+			song.append('<br>', $('<a>', {
+				href: 'https://www.youtube.com/watch?v=' + match[1],
+				text: 'see on YouTube',
+				target: '_blank',
+				rel: 'noopener noreferrer'
+			}));
 		}
 	}
 
-	// bind some events
-	$("#muWR_player").bind('ended', function () {
-		getNew("r=0"); // force next one
+	function play(params) {
+		if (busy) {
+			return;
+		}
+		busy = true;
+		buttons.prop('disabled', true);
+		request($.extend({ action: 'track' }, params))
+			.done(function (track) {
+				showSong(track.name);
+				player.attr('src', track.url);
+				var promise = player[0].play();
+				if (promise) {
+					// Browsers may block autoplay until the user interacts with the page.
+					promise.catch(function () {});
+				}
+			})
+			.fail(showError)
+			.always(function () {
+				busy = false;
+				buttons.prop('disabled', false);
+			});
+	}
+
+	function loadDb() {
+		request({ action: 'db' })
+			.done(function (data) {
+				list.append($.map(data, function (name, i) {
+					return $('<div class="muWR_item">').attr('data-index', i).text(name)[0];
+				}));
+				search.typeahead({ name: 'song', local: data, limit: 20, minLength: 4 });
+				search.on('typeahead:selected', function (event, selection) {
+					search.typeahead('setQuery', '');
+					play({ i: data.indexOf(selection.value) });
+				});
+			})
+			.fail(showError);
+	}
+
+	list.on('click', '.muWR_item', function () {
+		play({ i: $(this).attr('data-index') });
+	});
+	container.find('.muWR_next').on('click', function () {
+		play({});
+	});
+	container.find('.muWR_shuffle').on('click', function () {
+		play({ random: 1 });
+	});
+	player.on('ended', function () {
+		play({});
 	});
 
-	$("#muWR_next").click(function () {
-		getNew("r=0");
-	}).hide().delay(1000).fadeIn(2200);
-
-	$("#muWR_shuffle").click(function () {
-		getNew("r=1");
-	}).hide().delay(1000).fadeIn(2200);
-
-	// when document is loaded, play random song
-	$(function () {
-		getNew(""); // will be randomized
-	});
+	if (!nodb) {
+		loadDb();
+	}
+	play({});
 }

@@ -4,40 +4,49 @@
         text-align: center;
         color: #a9a9a9;
         font-family: monospace;
-        width: 700px;
+        max-width: 700px;
         border-radius: 5px;
         padding: 10px;
 }
 
-#muWR>* {
+#muWR > * {
         margin: 10px;
         text-align: center;
 }
 
-#muWR_list {
-        border: 1px;
+.muWR_controls button {
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+}
+
+.muWR_controls button:disabled {
+        opacity: 0.4;
+        cursor: wait;
+}
+
+.muWR_loading {
+        display: none;
+}
+
+.muWR_list {
+        border: 1px solid rgb(236, 236, 236);
         border-radius: 15px;
-        border: solid;
         color: #8f8f8f;
-        border-color: rgb(236, 236, 236);
+        overflow: hidden;
 }
 
-.muWR_id_w {
+.muWR_item {
+        cursor: pointer;
+        color: #a9a9a9;
+}
+
+.muWR_item:nth-child(even) {
         background-color: rgb(236, 236, 236);
-        color: #a9a9a9;
 }
 
-.muWR_id_b {
-        background-color: white;
-        color: #a9a9a9;
-}
-
-.muWR_id_w:hover {
-        background-color: rgb(255, 249, 213);
-        color: #222222;
-}
-
-.muWR_id_b:hover {
+.muWR_item:hover {
         background-color: rgb(255, 249, 213);
         color: #222222;
 }
