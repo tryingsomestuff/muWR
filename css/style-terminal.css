@@ -1,20 +1,22 @@
 /* Terminal theme (Tokyo Night palette). Load it after the other stylesheets. */
 
 :root {
-        --term-page: #101118;
+        --term-page: #0c0d14;
         --term-bg: #1a1b26;
         --term-bg-alt: #16161e;
-        --term-bg-row: #1f2131;
+        --term-bg-row: #1d1f2d;
         --term-bg-hl: #292e42;
         --term-border: #3b4261;
         --term-fg: #c0caf5;
         --term-comment: #565f89;
         --term-red: #f7768e;
+        --term-orange: #ff9e64;
         --term-yellow: #e0af68;
         --term-green: #9ece6a;
+        --term-teal: #73daca;
+        --term-cyan: #7dcfff;
         --term-blue: #7aa2f7;
         --term-magenta: #bb9af7;
-        --term-cyan: #7dcfff;
         --term-font: "JetBrains Mono", "Fira Code", "Cascadia Code", ui-monospace, Menlo, Consolas, monospace;
 }
 
@@ -27,19 +29,21 @@ body {
         color: var(--term-fg);
 }
 
-/* Window */
+/* Window, with faint CRT scanlines */
 #muWR {
         position: relative;
         max-width: 760px;
         margin: 24px auto;
         padding: 44px 20px 16px;
         background-color: var(--term-bg);
+        background-image: repeating-linear-gradient(rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px);
         border: 1px solid var(--term-border);
         border-radius: 10px;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        box-shadow: 0 0 0 1px #000, 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 80px rgba(122, 162, 247, 0.08);
         color: var(--term-fg);
         font-family: var(--term-font);
         font-size: 14px;
+        line-height: 1.5;
         text-align: left;
         color-scheme: dark;
         accent-color: var(--term-green);
@@ -50,9 +54,17 @@ body {
         text-align: left;
 }
 
+#muWR a {
+        color: var(--term-blue);
+}
+
+#muWR a:hover {
+        color: var(--term-cyan);
+}
+
 /* Title bar */
 #muWR::before {
-        content: "muWR — ~/music";
+        content: "radio@muwr: ~/music — bash — 80×24";
         position: absolute;
         top: 0;
         left: 0;
@@ -80,34 +92,48 @@ body {
         box-shadow: 16px 0 var(--term-yellow), 32px 0 var(--term-green);
 }
 
+/* Multicolor prompts: each color covers a fixed number of monospace characters. */
+#muWR h2::before,
+.muWR_list_title::before {
+        display: inline-block;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+}
+
+/* "radio@muwr:~/music$ " */
+#muWR h2::before {
+        content: "radio@muwr:~/music$ ";
+        white-space: pre;
+        font-weight: bold;
+        background-image: linear-gradient(90deg,
+                var(--term-green) 0 10ch,
+                var(--term-fg) 10ch 11ch,
+                var(--term-blue) 11ch 18ch,
+                var(--term-fg) 18ch);
+}
+
 #muWR h2 {
-        font-size: 16px;
+        font-size: 14px;
         font-weight: normal;
         color: var(--term-fg);
 }
 
-#muWR h2::before {
-        content: "❯ ";
-        color: var(--term-green);
-}
-
-#muWR a {
-        color: var(--term-blue);
-}
-
-#muWR a:hover {
-        color: var(--term-cyan);
+#muWR h2::after {
+        content: " --live";
+        color: var(--term-orange);
 }
 
 .muWR_player {
         display: block;
         width: 100%;
+        border-radius: 4px;
 }
 
-/* Text buttons instead of the icons */
+/* htop-like key bar */
 .muWR_controls {
         display: flex;
-        gap: 10px;
+        gap: 12px;
 }
 
 .muWR_controls img {
@@ -115,41 +141,86 @@ body {
 }
 
 .muWR_controls button {
-        padding: 4px 12px;
-        background-color: var(--term-bg-alt);
-        border: 1px solid var(--term-border);
-        border-radius: 4px;
-        color: var(--term-fg);
+        display: inline-flex;
+        padding: 0;
+        background: none;
+        border: none;
         font: inherit;
+        cursor: pointer;
+}
+
+.muWR_controls button::before,
+.muWR_controls button::after {
+        padding: 2px 8px;
+}
+
+.muWR_controls button::before {
+        color: var(--term-bg-alt);
+        font-weight: bold;
+}
+
+.muWR_controls button::after {
+        background-color: var(--term-bg-hl);
+        color: var(--term-fg);
+}
+
+.muWR_next::before {
+        content: "»";
+        background-color: var(--term-cyan);
 }
 
 .muWR_next::after {
-        content: "[ next ▸ ]";
+        content: "next";
+}
+
+.muWR_shuffle::before {
+        content: "⇄";
+        background-color: var(--term-magenta);
 }
 
 .muWR_shuffle::after {
-        content: "[ shuffle ⇄ ]";
+        content: "shuffle";
 }
 
-.muWR_controls button:hover:not(:disabled),
+.muWR_next:hover:not(:disabled)::after,
+.muWR_next:focus-visible::after {
+        background-color: var(--term-cyan);
+        color: var(--term-bg-alt);
+}
+
+.muWR_shuffle:hover:not(:disabled)::after,
+.muWR_shuffle:focus-visible::after {
+        background-color: var(--term-magenta);
+        color: var(--term-bg-alt);
+}
+
 .muWR_controls button:focus-visible {
-        border-color: var(--term-green);
-        color: var(--term-green);
         outline: none;
 }
 
+/* Now playing */
 .muWR_song {
-        color: var(--term-cyan);
+        color: var(--term-orange);
+        text-shadow: 0 0 8px rgba(255, 158, 100, 0.35);
         word-break: break-word;
 }
 
 .muWR_song::before {
-        content: "♪ ";
-        color: var(--term-magenta);
+        content: "▶ now playing ";
+        color: var(--term-teal);
+        text-shadow: none;
 }
 
+/* Braille spinner + blinking cursor */
 .muWR_loading {
         color: var(--term-yellow);
+}
+
+.muWR_loading::before {
+        content: "⠋";
+        margin-right: 1ch;
+        color: var(--term-cyan);
+        animation: muWR-spin 0.8s linear infinite;
 }
 
 .muWR_loading::after {
@@ -158,15 +229,39 @@ body {
         animation: muWR-blink 1s steps(1) infinite;
 }
 
+@keyframes muWR-spin {
+        0% { content: "⠋"; }
+        10% { content: "⠙"; }
+        20% { content: "⠹"; }
+        30% { content: "⠸"; }
+        40% { content: "⠼"; }
+        50% { content: "⠴"; }
+        60% { content: "⠦"; }
+        70% { content: "⠧"; }
+        80% { content: "⠇"; }
+        90% { content: "⠏"; }
+}
+
 @keyframes muWR-blink {
         50% {
                 opacity: 0;
         }
 }
 
-/* Search */
+/* Search, shown as a grep command */
 #muWR .twitter-typeahead {
         width: 100%;
+}
+
+#muWR .twitter-typeahead::before {
+        content: "grep -i";
+        position: absolute;
+        top: 0;
+        left: 10px;
+        z-index: 2;
+        line-height: 34px;
+        color: var(--term-magenta);
+        pointer-events: none;
 }
 
 #muWR .typeahead,
@@ -174,8 +269,8 @@ body {
 #muWR .tt-hint {
         box-sizing: border-box;
         width: 100%;
-        height: auto;
-        padding: 6px 10px;
+        height: 34px;
+        padding: 6px 10px 6px calc(10px + 8ch);
         border: 1px solid var(--term-border);
         border-radius: 4px;
         box-shadow: none;
@@ -186,10 +281,11 @@ body {
 
 #muWR .typeahead {
         background-color: var(--term-bg-alt);
+        caret-color: var(--term-green);
 }
 
 #muWR .typeahead:focus {
-        border-color: var(--term-blue);
+        border-color: var(--term-magenta);
 }
 
 #muWR .typeahead::placeholder,
@@ -216,11 +312,12 @@ body {
 
 #muWR .tt-suggestion.tt-is-under-cursor {
         background-color: var(--term-bg-hl);
-        color: var(--term-green);
+        color: var(--term-yellow);
 }
 
-/* Playlist */
+/* Playlist, numbered like `cat -n` */
 .muWR_list {
+        counter-reset: muWR-track;
         border: 1px solid var(--term-border);
         border-radius: 4px;
         color: var(--term-fg);
@@ -235,13 +332,33 @@ body {
         color: var(--term-comment);
 }
 
+/* "$ ls -1 ~/music  # " */
 .muWR_list_title::before {
-        content: "# ";
+        content: "$ ls -1 ~/music  # ";
+        white-space: pre;
+        background-image: linear-gradient(90deg,
+                var(--term-fg) 0 2ch,
+                var(--term-green) 2ch 7ch,
+                var(--term-blue) 7ch 15ch,
+                var(--term-comment) 15ch);
 }
 
 .muWR_item {
-        padding: 1px 10px;
+        counter-increment: muWR-track;
+        padding: 1px 10px 1px calc(10px + 8ch);
+        text-indent: -8ch;
         color: var(--term-fg);
+        cursor: pointer;
+}
+
+.muWR_item::before {
+        content: counter(muWR-track);
+        display: inline-block;
+        width: 6ch;
+        margin-right: 2ch;
+        text-indent: 0;
+        text-align: right;
+        color: var(--term-comment);
 }
 
 .muWR_item:nth-child(even) {
@@ -250,9 +367,40 @@ body {
 
 .muWR_item:hover {
         background-color: var(--term-bg-hl);
-        color: var(--term-green);
+        color: var(--term-teal);
 }
 
 .muWR_item:hover::before {
-        content: "❯ ";
+        color: var(--term-yellow);
+}
+
+/* tmux-like status bar */
+#muWR > p:last-child {
+        margin: 16px -20px -16px;
+        padding-right: 0;
+        line-height: 24px;
+        background-color: var(--term-bg-alt);
+        border-top: 1px solid var(--term-border);
+        border-radius: 0 0 10px 10px;
+        overflow: hidden;
+        color: var(--term-comment);
+        font-size: 12px;
+        text-align: center;
+}
+
+#muWR > p:last-child::before {
+        content: "[muWR] 0:radio*";
+        float: left;
+        padding: 0 10px;
+        background-color: var(--term-green);
+        color: var(--term-bg-alt);
+        font-weight: bold;
+}
+
+#muWR > p:last-child::after {
+        content: "utf-8 │ mp3";
+        float: right;
+        padding: 0 10px;
+        background-color: var(--term-blue);
+        color: var(--term-bg-alt);
 }
