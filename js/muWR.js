@@ -6,22 +6,38 @@ function muWR(container, nodb) {
 	var pending = 0;
 
 	container.append(
-		'<h2>Micro Web Radio</h2>'
-		+ '<audio class="muWR_player" controls autoplay></audio>'
-		+ '<div class="muWR_controls">'
-		+ '  <button type="button" class="muWR_next" title="Next"><img src="images/next.png" width="48" alt="Next"></button>'
-		+ '  <button type="button" class="muWR_shuffle" title="Random"><img src="images/shuffle.png" width="48" alt="Random"></button>'
+		'<div class="muWR_top no-thumbnail">'
+		+ '<div class="muWR_main">'
+		+ '  <h2>Micro Web Radio</h2>'
+		+ '  <audio class="muWR_player" controls autoplay></audio>'
+		+ '  <div class="muWR_controls">'
+		+ '    <button type="button" class="muWR_next" title="Next"><img src="images/next.png" width="48" alt="Next"></button>'
+		+ '    <button type="button" class="muWR_shuffle" title="Random"><img src="images/shuffle.png" width="48" alt="Random"></button>'
+		+ '  </div>'
+		+ '  <div class="muWR_song"></div>'
+		+ '  <div class="muWR_loading">... Loading, please wait ...</div>'
+		+ '  ' + (nodb ? '' : '<div class="muWR_searchbox"><input class="muWR_search" type="search" autocomplete="off" placeholder="Search for a song here!"></div>')
 		+ '</div>'
-		+ '<div class="muWR_song"></div>'
-		+ '<div class="muWR_loading">... Loading, please wait ...</div>'
-		+ (nodb ? '' : '<div class="muWR_searchbox"><input class="muWR_search" type="search" autocomplete="off" placeholder="Search for a song here!"></div>')
+		+ '<a class="muWR_thumbnail" aria-label="Pochette de la chanson"><img alt="Pochette de la chanson"></a>'
+		+ '</div>'
 		+ '<div class="muWR_list"><div class="muWR_list_title">Playlist</div></div>'
 		+ '<p>Wanna <a href="https://github.com/tryingsomestuff/muWR">contribute</a>?</p>'
 	);
 
+	var top = container.find('.muWR_top');
 	var player = container.find('.muWR_player');
 	var song = container.find('.muWR_song');
 	var loading = container.find('.muWR_loading');
+	var thumbnail = container.find('.muWR_thumbnail');
+	var thumbnailImage = thumbnail.find('img');
+	var vinylImage = 'images/vinyl.svg';
+
+	thumbnailImage.on('error', function () {
+		thumbnail.attr('tabindex', '-1').removeAttr('href target rel');
+		thumbnail.removeClass('youtube-thumbnail').addClass('vinyl-thumbnail');
+		thumbnailImage.attr('src', vinylImage).attr('alt', 'Disque vinyle');
+		top.removeClass('no-thumbnail');
+	});
 	var buttons = container.find('.muWR_next, .muWR_shuffle');
 	var list = container.find('.muWR_list');
 	var search = container.find('.muWR_search');
@@ -45,12 +61,27 @@ function muWR(container, nodb) {
 		song.text(name);
 		var match = /\[([A-Za-z0-9_-]{11})\]\.mp3$/i.exec(name);
 		if (match) {
+			var youtubeUrl = 'https://www.youtube.com/watch?v=' + match[1];
 			song.append('<br>', $('<a>', {
-				href: 'https://www.youtube.com/watch?v=' + match[1],
+				href: youtubeUrl,
 				text: 'see on YouTube',
 				target: '_blank',
 				rel: 'noopener noreferrer'
 			}));
+			thumbnail.attr({
+				href: youtubeUrl,
+				target: '_blank',
+				rel: 'noopener noreferrer',
+				'aria-label': 'Voir la chanson sur YouTube'
+			}).removeAttr('tabindex');
+			thumbnail.removeClass('vinyl-thumbnail').addClass('youtube-thumbnail');
+			thumbnailImage.attr('src', 'https://i.ytimg.com/vi/' + match[1] + '/mqdefault.jpg').attr('alt', 'Miniature YouTube');
+			top.removeClass('no-thumbnail');
+		} else {
+			thumbnail.attr('tabindex', '-1').removeAttr('href target rel');
+			thumbnail.removeClass('youtube-thumbnail').addClass('vinyl-thumbnail');
+			thumbnailImage.attr('src', vinylImage).attr('alt', 'Disque vinyle');
+			top.removeClass('no-thumbnail');
 		}
 	}
 

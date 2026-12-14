@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="disc" cx="48%" cy="42%" r="58%">
+      <stop offset="0" stop-color="#3a3a3a"/>
+      <stop offset="0.72" stop-color="#161616"/>
+      <stop offset="1" stop-color="#050505"/>
+    </radialGradient>
+  </defs>
+  <circle cx="400" cy="400" r="380" fill="url(#disc)"/>
+  <g fill="none" stroke="#777" stroke-opacity="0.32">
+    <circle cx="400" cy="400" r="350"/>
+    <circle cx="400" cy="400" r="326"/>
+    <circle cx="400" cy="400" r="302"/>
+    <circle cx="400" cy="400" r="278"/>
+    <circle cx="400" cy="400" r="254"/>
+  </g>
+  <circle cx="400" cy="400" r="150" fill="#b74141"/>
+  <circle cx="400" cy="400" r="112" fill="#d6a34a"/>
+  <circle cx="400" cy="400" r="28" fill="#111"/>
+  <circle cx="400" cy="400" r="10" fill="#eee"/>
+  <path d="M400 20 A380 380 0 0 1 768 430" fill="none" stroke="#fff" stroke-opacity="0.12" stroke-width="16"/>
+</svg>

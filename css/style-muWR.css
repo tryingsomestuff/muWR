@@ -14,6 +14,55 @@
         text-align: center;
 }
 
+.muWR_top {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 220px;
+        align-items: stretch;
+        gap: 12px;
+}
+
+.muWR_main {
+        min-width: 0;
+}
+
+.muWR_thumbnail {
+        display: block;
+        align-self: stretch;
+        min-height: 180px;
+        overflow: hidden;
+        border-radius: 6px;
+        background: #eee;
+}
+
+.muWR_thumbnail img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+}
+
+.muWR_thumbnail.vinyl-thumbnail {
+        background: transparent;
+}
+
+.muWR_thumbnail.vinyl-thumbnail img {
+        object-fit: contain;
+        padding: 8px;
+}
+
+@media (max-width: 480px) {
+        .muWR_top {
+                grid-template-columns: minmax(0, 1fr);
+        }
+
+        .muWR_thumbnail {
+                width: 100%;
+                min-height: 0;
+                height: auto;
+                aspect-ratio: 16 / 9;
+        }
+}
+
 .muWR_controls button {
         background: none;
         border: none;
