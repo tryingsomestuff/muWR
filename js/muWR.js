@@ -16,10 +16,10 @@ function muWR(container, nodb) {
 		+ '  </div>'
 		+ '  <div class="muWR_song"></div>'
 		+ '  <div class="muWR_loading">... Loading, please wait ...</div>'
-		+ '  ' + (nodb ? '' : '<div class="muWR_searchbox"><input class="muWR_search" type="search" autocomplete="off" placeholder="Search for a song here!"></div>')
 		+ '</div>'
 		+ '<a class="muWR_thumbnail" aria-label="Pochette de la chanson"><img alt="Pochette de la chanson"></a>'
 		+ '</div>'
+		+ (nodb ? '' : '<div class="muWR_searchbox"><input class="muWR_search" type="search" autocomplete="off" placeholder="Search for a song here!"></div>')
 		+ '<div class="muWR_list"><div class="muWR_list_title">Playlist</div></div>'
 		+ '<p>Wanna <a href="https://github.com/tryingsomestuff/muWR">contribute</a>?</p>'
 	);
