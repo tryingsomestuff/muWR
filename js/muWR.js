@@ -6,7 +6,7 @@ function muWR(container, nodb) {
 	var pending = 0;
 
 	container.append(
-		'<div class="muWR_top no-thumbnail">'
+		'<div class="muWR_top">'
 		+ '<div class="muWR_main">'
 		+ '  <h2>Micro Web Radio</h2>'
 		+ '  <audio class="muWR_player" controls autoplay></audio>'
@@ -24,7 +24,6 @@ function muWR(container, nodb) {
 		+ '<p>Wanna <a href="https://github.com/tryingsomestuff/muWR">contribute</a>?</p>'
 	);
 
-	var top = container.find('.muWR_top');
 	var player = container.find('.muWR_player');
 	var song = container.find('.muWR_song');
 	var loading = container.find('.muWR_loading');
@@ -32,11 +31,22 @@ function muWR(container, nodb) {
 	var thumbnailImage = thumbnail.find('img');
 	var vinylImage = 'images/vinyl.svg';
 
-	thumbnailImage.on('error', function () {
+	function showVinyl() {
 		thumbnail.attr('tabindex', '-1').removeAttr('href target rel');
 		thumbnail.removeClass('youtube-thumbnail').addClass('vinyl-thumbnail');
 		thumbnailImage.attr('src', vinylImage).attr('alt', 'Disque vinyle');
-		top.removeClass('no-thumbnail');
+	}
+
+	thumbnailImage.on('error', function () {
+		if (thumbnail.hasClass('youtube-thumbnail')) {
+			showVinyl();
+		}
+	});
+	// Missing videos get YouTube's 120x90 grey placeholder instead of the 320x180 thumbnail.
+	thumbnailImage.on('load', function () {
+		if (thumbnail.hasClass('youtube-thumbnail') && this.naturalWidth <= 120) {
+			showVinyl();
+		}
 	});
 	var buttons = container.find('.muWR_next, .muWR_shuffle');
 	var list = container.find('.muWR_list');
@@ -76,12 +86,8 @@ function muWR(container, nodb) {
 			}).removeAttr('tabindex');
 			thumbnail.removeClass('vinyl-thumbnail').addClass('youtube-thumbnail');
 			thumbnailImage.attr('src', 'https://i.ytimg.com/vi/' + match[1] + '/mqdefault.jpg').attr('alt', 'Miniature YouTube');
-			top.removeClass('no-thumbnail');
 		} else {
-			thumbnail.attr('tabindex', '-1').removeAttr('href target rel');
-			thumbnail.removeClass('youtube-thumbnail').addClass('vinyl-thumbnail');
-			thumbnailImage.attr('src', vinylImage).attr('alt', 'Disque vinyle');
-			top.removeClass('no-thumbnail');
+			showVinyl();
 		}
 	}
 
