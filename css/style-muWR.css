@@ -22,7 +22,14 @@
 }
 
 .muWR_main {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
         min-width: 0;
+}
+
+.muWR_main > * {
+        margin: 0;
 }
 
 .muWR_thumbnail {

@@ -114,6 +114,7 @@ body {
 }
 
 #muWR h2 {
+        margin: 0;
         font-size: 14px;
         font-weight: normal;
         color: var(--term-fg);
@@ -130,10 +131,23 @@ body {
         border-radius: 4px;
 }
 
+.muWR_top {
+        gap: 16px;
+}
+
+.muWR_thumbnail {
+        background-color: var(--term-bg-alt);
+        border: 1px solid var(--term-border);
+}
+
+.muWR_thumbnail.vinyl-thumbnail {
+        border-color: transparent;
+}
+
 /* htop-like key bar */
 .muWR_controls {
         display: flex;
-        gap: 12px;
+        gap: 8px;
 }
 
 .muWR_controls img {
@@ -142,26 +156,29 @@ body {
 
 .muWR_controls button {
         display: inline-flex;
+        align-items: stretch;
         padding: 0;
-        background: none;
-        border: none;
+        background-color: var(--term-bg-alt);
+        border: 1px solid var(--term-border);
+        border-radius: 6px;
+        overflow: hidden;
         font: inherit;
+        line-height: 26px;
         cursor: pointer;
-}
-
-.muWR_controls button::before,
-.muWR_controls button::after {
-        padding: 2px 8px;
+        transition: border-color 0.15s;
 }
 
 .muWR_controls button::before {
+        width: 3ch;
+        text-align: center;
         color: var(--term-bg-alt);
         font-weight: bold;
 }
 
 .muWR_controls button::after {
-        background-color: var(--term-bg-hl);
+        padding: 0 12px 0 10px;
         color: var(--term-fg);
+        transition: background-color 0.15s, color 0.15s;
 }
 
 .muWR_next::before {
@@ -182,16 +199,24 @@ body {
         content: "shuffle";
 }
 
+.muWR_next:hover:not(:disabled),
+.muWR_next:focus-visible {
+        border-color: var(--term-cyan);
+}
+
+.muWR_shuffle:hover:not(:disabled),
+.muWR_shuffle:focus-visible {
+        border-color: var(--term-magenta);
+}
+
 .muWR_next:hover:not(:disabled)::after,
 .muWR_next:focus-visible::after {
-        background-color: var(--term-cyan);
-        color: var(--term-bg-alt);
+        color: var(--term-cyan);
 }
 
 .muWR_shuffle:hover:not(:disabled)::after,
 .muWR_shuffle:focus-visible::after {
-        background-color: var(--term-magenta);
-        color: var(--term-bg-alt);
+        color: var(--term-magenta);
 }
 
 .muWR_controls button:focus-visible {
